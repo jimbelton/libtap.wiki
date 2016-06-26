@@ -1,55 +1,58 @@
-# NAME
-plan_tests, is, is_eq, is_cmp, ok, diag, skip, exit_status - write tests in C/C++ that implement the Test Anything Protocol
+libtap lets you write tests in C/C++ that implement the Test Anything Protocol
 
 # SYNOPSIS
 ```
-       #include <tap.h>
+#include <tap.h>
 
-       void plan_tests(unsigned int tests);
-       unsigned is(unsigned got, unsigned expected, const char *format, ...);
-       unsigned is_eq(const char *got, const char *expected, const char *format, ...);
-       unsigned is_cmp(const void *got, const void * expected,  int (*compare)(const void *, const void *),
-                       const char *(*to_str)(const void *), const char *format, ...);
-       unsigned ok(unsigned boolean, const char *format, ...);
-       void skip(unsigned tests_to_skip, const char *format, ...);
-       int diag(const char *format, ...);
-       int exit_status(void);
+void tap_init(FILE * out);
+void plan_tests(unsigned int tests);
+void tap_test_case_name(const char * name);
+unsigned is(unsigned got, unsigned expected, const char *format, ...);
+unsigned is_eq(const char *got, const char *expected, const char *format, ...);
+unsigned is_cmp(const void *got, const void * expected,  int (*compare)(const void *, const void *),
+                const char *(*to_str)(const void *), const char *format, ...);
+unsigned ok(unsigned boolean, const char *format, ...);
+void skip(unsigned tests_to_skip, const char *format, ...);
+int diag(const char *format, ...);
+int exit_status(void);
 ```
 
 # ADDITIONAL FUNCTIONS
 ```
-       void plan_no_plan(void);
-       void plan_skip_all(const char *reason);
-       unsigned ok1(unsigned boolean);
-       unsigned pass(const char *format, ...);
-       unsigned fail(const char *format, ...);
-       skip_if(unsigned boolean, unsigned tests_to_skip, const char *format, ...)
-       skip_start(unsigned boolean, unsigned tests_to_skip, const char *format, ...)
-       skip_end
-       void todo_start(const char *format, ...);
-       void todo_end(void);
+void plan_no_plan(void);
+void plan_skip_all(const char *reason);
+unsigned ok1(unsigned boolean);
+unsigned pass(const char *format, ...);
+unsigned fail(const char *format, ...);
+skip_if(unsigned boolean, unsigned tests_to_skip, const char *format, ...)
+skip_start(unsigned boolean, unsigned tests_to_skip, const char *format, ...)
+skip_end
+void todo_start(const char *format, ...);
+void todo_end(void);
 ```
 
-# DESCRIPTION
-The **libtap** library  provides  functions for writing unit test programs. The API is similar to that of perl's **Test::More**, a powerful unit test library used extensively to test perl modules.  Test programs written using 
-libtap produce output consistent  with  the Test Anything Protocol. Though not required, a test harness that parses this protocol can run these tests and produce useful reports indicating their success or failure.
+# INTRODUCTION
+The **libtap** library  provides  functions for writing unit test programs in C or C++. The API is similar to that of perl's **Test::More**, a powerful unit test library used extensively to test perl modules.  Test programs written using libtap produce output consistent  with  the Test Anything Protocol. Though not required, a test harness that parses this protocol can run these tests and produce useful reports summarizing their success or failure.
 
-For all function that take `const char * format, ...` as their last two parameters, `format` is a printf-like format string, and is followed by one or more arguments whose are values to be formatted using that string.
+For all function that take `const char * format, ...` as their last two parameters, `format` is a printf-like format string, and is followed by one or more arguments that are values to be formatted using that string.
 
-# TEST PLANS
-`plan_tests()` should  be  called  with  the number of tests that will be run before any tests are run. This allows libtap to notice if any tests were missed, or if the test program exited prematurely. `plan_tests()` will cause your program to exit prematurely if you specify 0 tests or it's called more than once.
+# INITIALIZATION AND TEST PLANS
+`tap_plan` should be called with the number of tests that will be run, `flags` (0 for none, or the sum of 1 or more of the following: `TAP_FLAG_DEBUG`, or `TAP_FLAG_ON_FAILURE_EXIT`), and a file to send output to (`NULL` for `stdout`).
+
+Otherwise, `init_tap` should be called before calling the `plan_tests` function if you want to redirect the test output to a file. Otherwise, output will go to `stdout`. Then `plan_tests` should  be  called  with  the number of tests that will be run before any tests are run. This allows libtap to notice if any tests were missed, or if the test program exited prematurely. `plan_tests` will cause your program to exit prematurely if you specify 0 tests or it's called more than once.
 
 # TEST FUNCTIONS
-Each  of the following test functions prints a line that includes the test number, either **ok** or **not ok**, the test program source file and line, and a comment describing the test, created using the printf-like `format` argument and any arguments  that  follow  it.  It is good practice to use the comment to describe the purpose behind the test rather than what you are testing. For example:
+Before calling a test function, you can set a test case name by calling `tap_test_case_name`.
+Each  of the following test functions prints a line that includes the test number, either **ok** or **not ok**, the test program source file and line, and a comment describing the test, created using the printf-like `format` argument and any arguments  that  follow  it.  It is good practice to use the comment to describe the purpose of the test rather than its implementation. For example:
 ```
-ok(db != NULL, "db is not NULL");                  /* Not bad, but.. */
-ok(db != NULL, "Database connection succeeded");   /* this is better */
+ok(db != NULL, "db is not NULL");                   /* Not bad, but.. */
+ok(db != NULL, "Database connection succeeded");    /* this is better */
 ```
-The `is()` test function passes if its first two parameters, `expected` and `got`, are numerically equal. The parameters can  be single  characters,  integers  or pointers. If the test fails, the values of `expected` and `got` will be printed to help you identify the cause of the failure.
+The `is` test function passes if its first two parameters, `expected` and `got`, are numerically equal. The parameters can  be single  characters,  integers  or pointers. If the test fails, the values of `expected` and `got` will be printed to help you identify the cause of the failure.
 
-The `is_eq()` test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed.
+The `is_eq` test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed.
 
-The  `is_cmp()`  test function allows you to compare arbitrary objects by passing comparison and print functions along with pointers to the actual and expected values. The test passes if its  first  two parameters  point to equivalent objects when compared with the function pointed to by its `compare` argument. `(*compare)()` should return 0 for equality, and non-zero if the objects are different.  On failure, the objects are printed  after  for matting them with the function pointed to by the `to_str` argument.
+The  `is_cmp` test function allows you to compare arbitrary objects by passing comparison and print functions along with pointers to the actual and expected values. The test passes if its  first  two parameters  point to equivalent objects when compared with the function pointed to by its `compare` argument. `compare` should return zero for equality and non-zero if the objects are different. On failure, the objects are printed after formatting them with the function pointed to by the `to_str` argument.
 
 The  `ok()`  test  function  passes  if its boolean parameter is true, and fails if it is false. This allows you to test an arbitrarily complex expression, but doesn't give you any helpful output if the test fails. For example:
 ```
@@ -60,12 +63,12 @@ The `skip()` function allows you to skip tests with a diagnostic message. You pa
 
 For example, suppose some tests should be run as **root**.  If the test program is not being  run  as  root  then  the  tests should be skipped.  Skipped tests are flagged as being ok, with a special message indicating that they were skipped. You  must ensure that the number of tests skipped (the first parameter to skip()) is correct for the number of tests to skip.
 ```
-           if (getuid() != 0) {
-               skip(1, "because test only works as root");
-           }
-           else {
-               ok(do_something_as_root(), "Did something as root");
-           }
+if (getuid() != 0) {
+    skip(1, "because test only works as root");
+}
+else {
+    ok(do_something_as_root(), "Did something as root");
+}
 ```
 # DIAGNOSTIC OUTPUT
 If your tests need to produce diagnostic output, you can use the `diag` function. It ensures that the output  will  not  be ignored by the TAP test harness.  adds the trailing newline character for you.  It returns the number of characters written. For example:
