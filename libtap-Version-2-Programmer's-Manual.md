@@ -78,12 +78,12 @@ else {
 }
 ```
 ### DIAGNOSTIC OUTPUT
-If your tests need to produce diagnostic output, you can use the **diag** function. It ensures that the output  will  not  be ignored by the TAP test harness.  adds the trailing newline character for you.  It returns the number of characters written. For example:
+If your tests need to produce diagnostic output, you can use the **diag** function. It ensures that the output  will  not  be ignored by the TAP test harness. It adds the trailing newline character for you.  It returns the number of characters written. For example:
 ```
 diag("Expected return code 0, got return code %d", rcode);
 ```
 ### EXIT STATUS
-For maximum compatibility with TAP test harnesses, your test program should return the correct exit code. This is  calculated by **exit_status*. Return it from the test program's **main** function or pass it to **exit** from anywhere in the test program. For example:
+For maximum compatibility with TAP test harnesses, your test program should return the correct exit code. This is  calculated by **exit_status**. Return it from the test program's **main** function or pass it to **exit** from anywhere in the test program. For example:
 ```
 exit(exit_status());
 ```
