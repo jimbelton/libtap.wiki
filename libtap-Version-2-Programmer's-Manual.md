@@ -53,7 +53,7 @@ ok(db != NULL, "Database connection succeeded");    /* this is better */
 ```
 The **is** test function passes if its first two parameters, `got` and `expected`, are numerically equal. The parameters can  be single  characters,  integers  or pointers. If the test fails, the values of `expected` and `got` will be printed to help you identify the cause of the failure.
 
-The **s_eq** test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed.
+The **is_eq** test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed.
 
 The **is_cmp** test function allows you to compare arbitrary objects by passing comparison and print functions along with pointers to the actual and expected values. The test passes if its  first  two parameters  point to equivalent objects when compared with the function pointed to by its `compare` argument. `compare` should return zero for equality and non-zero if the objects are different. On failure, the objects are printed after formatting them with the function pointed to by the `to_str` argument.
 
