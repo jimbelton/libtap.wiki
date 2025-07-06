@@ -6,7 +6,7 @@ libtap lets you write tests in C/C++ that implement the Test Anything Protocol
 
 void tap_plan(unsigned tests, unsigned flags, FILE * output);
 void tap_init(FILE * out);
-void plan_tests(unsigned int tests);
+void plan_tests(unsigned tests);
 void tap_test_case_name(const char * name);
 unsigned is(unsigned got, unsigned expected, const char *format, ...);
 unsigned is_eq(const char *got, const char *expected, const char *format, ...);
@@ -14,10 +14,20 @@ unsigned is_cmp(const void *got, const void * expected,  int (*compare)(const vo
                 const char *(*to_str)(const void *), const char *format, ...);
 unsigned is_strncmp(const char *got, const char *expected, unsigned len, const char *format, ...);
 unsigned is_strstr(const char *got, const char *expected, const char *format, ...);
+unsigned isnt(unsigned got, unsigned expected, const char *format, ...);
+unsigned isnt_eq(const char *got, const char *expected, const char *format, ...);
 unsigned ok(unsigned boolean, const char *format, ...);
 void skip(unsigned tests_to_skip, const char *format, ...);
 int diag(const char *format, ...);
 int exit_status(void);
+```
+
+### UTILITY FUNCTIONS
+```
+void * tap_dup(const void *mem, size_t size);
+char * tap_shell(const char *command, int *status);
+bool   tap_create_file(const char *fn, const char *format, ...) // printf-like parameters
+char * tap_read_file(const char *fn, size_t *size_out);
 ```
 
 ### ADDITIONAL FUNCTIONS
@@ -51,9 +61,9 @@ Each  of the following test functions prints a line that includes the test numbe
 ok(db != NULL, "db is not NULL");                   /* Not bad, but.. */
 ok(db != NULL, "Database connection succeeded");    /* this is better */
 ```
-The **is** test function passes if its first two parameters, `got` and `expected`, are numerically equal. The parameters can  be single  characters,  integers  or pointers. If the test fails, the values of `expected` and `got` will be printed to help you identify the cause of the failure.
+The **is** test function passes if its first two parameters, `got` and `expected`, are numerically equal. The parameters can  be single  characters,  integers  or pointers. If the test fails, the values of `expected` and `got` will be printed to help you identify the cause of the failure. **isnt** tests whether two numbers are not equal.
 
-The **is_eq** test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed.
+The **is_eq** test function passes if its first two parameters point to identical '\0' terminated strings.  On failure, the strings are printed. **isnt_eq** tests whether two strings are not equal.
 
 The **is_cmp** test function allows you to compare arbitrary objects by passing comparison and print functions along with pointers to the actual and expected values. The test passes if its  first  two parameters  point to equivalent objects when compared with the function pointed to by its `compare` argument. `compare` should return zero for equality and non-zero if the objects are different. On failure, the objects are printed after formatting them with the function pointed to by the `to_str` argument.
 
@@ -87,6 +97,17 @@ For maximum compatibility with TAP test harnesses, your test program should retu
 ```
 exit(exit_status());
 ```
+### UTILITY FUNCTIONS
+In my programming practice at Cisco, I began collecting utility functions that were repeated across many test programs.
+
+**tap_dup** duplicates memory in a malloced buffer. This is useful in test functions called as callback functions from code under test to record data for later examination by the test program.
+
+**tap_shell** runs a command in a shell, capturing its output and returning it in a malloced buffer.
+
+**tap_create_file** creates a file, specifying the contents with printf-like arguments. The file is created atomically to allow testing with things like inotify.
+
+**tap_read_file** reads a file into a malloced buffer.
+
 ### ADDITIONAL FUNCTIONS
 The following functions are kept for backward compatibility to libtap version 1.
 
