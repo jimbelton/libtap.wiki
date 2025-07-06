@@ -50,7 +50,7 @@ The **libtap** library  provides  functions for writing unit test programs in C 
 For all function that take `const char * format, ...` as their last two parameters, `format` is a printf-like format string, and is followed by one or more arguments that are values to be formatted using that string.
 
 ### INITIALIZATION AND TEST PLANS
-**tap_plan** should be called with the number of tests that will be run, `flags` (0 for none, or the sum of 1 or more of the following: `TAP_FLAG_DEBUG`, or `TAP_FLAG_ON_FAILURE_EXIT`), and a file to send output to (`NULL` for `stdout`).
+**tap_plan** should be called with the number of tests that will be run, `flags` (0 for none, or the sum of 1 or more of the following: `TAP_FLAG_DEBUG`, `TAP_FLAG_ON_FAILURE_EXIT`, or `TAP_FLAG_LINE_ON_OK`), and a file to send output to (`NULL` for `stdout`). **TAP_FLAG_LINE_ON_OK** adds test program line number to OK messages to make tracing where you are in a test program easier from its output.
 
 Otherwise, **init_tap** should be called before calling the **plan_tests** function if you want to redirect the test output to a file. Otherwise, output will go to `stdout`. Then **plan_tests** should  be  called  with  the number of tests that will be run before any tests are run. This allows libtap to notice if any tests were missed, or if the test program exited prematurely. `plan_tests` will cause your program to exit prematurely if you specify 0 tests or it's called more than once.
 
